@@ -1,90 +1,130 @@
-//! Embedded filesystem client for Tresse.
+//! Money Manager's face on Tresse.
 //!
-//! The filesystem adapters are adapted from tresse-cli at
-//! b5bf4cf0073fe94193d003b9751ec7dd5590841f. The upstream CLI does not yet
-//! publish a library target. Keep its configuration, layout, locking, index
-//! and operation journal compatible; diff, CAS and sync algorithms stay
-//! upstream, including the server transport (`rdx_sync_s3::Remote` over
-//! presigned URLs).
+//! Every configuration, commit, restore, lease and sync algorithm lives in
+//! `tresse-lib`/`tresse-repo`. This crate only names the application, keeps the
+//! device-local remote file, and adapts a caller-owned transport for offline
+//! tests. Nothing here re-implements Tresse.
 
-mod cas;
 pub mod config;
-mod config_share;
-mod file_index;
-mod fs_writer;
-mod operation;
-mod os_lock;
-mod restore_sink;
-mod storage;
-mod worktree;
-mod commands {
-    pub mod commit;
-    pub mod init;
-    pub mod restore;
-    pub mod sync;
-}
 
-pub use config::{RemoteConfig, StorageType, TresseConfig};
-pub use config_share::{KeyChoice, choose_key, marks_new_repository};
-pub use rdx_sync_s3::connect_url;
+use std::cell::RefCell;
 use std::path::Path;
 
+use tresse_lib::native::{self, NetworkConnector};
+use tresse_lib::rdx_sync::{RemoteKv, SyncError};
+use tresse_lib::{FileIndex, Platform, RemoteConnector, RepositoryError, index_store};
+
+pub use rdx_sync_s3::connect_url;
+pub use tresse_lib::config::{
+    KeyChoice, RemoteConfig, StorageType, choose_key, marks_new_repository,
+};
+
+/// The application name written into the repository lease record.
+const APP: &str = "money-manager";
+
+fn repository<C: RemoteConnector>(root: &Path, connector: C) -> native::NativeRepository<C> {
+    native::repository(root, connector, APP, Some(std::process::id()))
+}
+
+/// Force the next commit to read every file instead of trusting the index.
+///
+/// Money writes its native RDX file through [`edit`], and two writes can share
+/// a size and an mtime millisecond. The shared index is an optimisation that
+/// assumes mtime and size mean "unchanged"; Money has never made that
+/// assumption, and a hidden record would be lost. Emptying the index under the
+/// lease keeps the shared commit while re-reading the worktree.
+fn invalidate_index<C: RemoteConnector>(repo: &native::NativeRepository<C>) -> Result<(), String> {
+    repo.edit_worktree(|| {
+        index_store::save(repo.platform().repo_files(), &FileIndex::new())
+            .map_err(|error| error.to_string())
+    })
+    .map_err(|error| error.to_string())
+}
+
 pub fn init(root: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(root).map_err(|e| e.to_string())?;
-    commands::init::run(root).map_err(|e| e.to_string())
+    std::fs::create_dir_all(root).map_err(|error| error.to_string())?;
+    repository(root, NetworkConnector)
+        .init()
+        .map(|_| ())
+        .map_err(|error| error.to_string())
 }
 
-/// Settle interrupted work while holding the same lock used by the CLI.
+/// Settle interrupted work while holding the same lease used by the CLI.
 pub fn recover(root: &Path) -> Result<(), String> {
-    commands::restore::run(root, None).map_err(|e| e.to_string())
+    repository(root, NetworkConnector)
+        .restore(None)
+        .map(|_| ())
+        .map_err(|error| error.to_string())
 }
 
-/// Edit the worktree under the repository lock, settling interrupted operations
-/// first. This does not commit or create CAS objects; sync or an explicit commit
-/// versions the accumulated edits. The callback must read the file afresh and
-/// persist its changes atomically.
+/// Edit the worktree under the repository lease, settling interrupted
+/// operations first. This does not commit or create CAS objects; sync or an
+/// explicit commit versions the accumulated edits.
 pub fn edit(root: &Path, write: impl FnOnce() -> Result<(), String>) -> Result<(), String> {
-    operation::edit_worktree(root, || write().map_err(Into::into)).map_err(|e| e.to_string())
+    repository(root, NetworkConnector)
+        .edit_worktree(write)
+        .map_err(|error| error.to_string())
 }
 
 pub fn commit(root: &Path) -> Result<(), String> {
-    commands::commit::run(root).map_err(|e| e.to_string())
+    let repo = repository(root, NetworkConnector);
+    invalidate_index(&repo)?;
+    repo.commit().map(|_| ()).map_err(|error| error.to_string())
 }
 
 /// Commit local edits, exchange Tresse objects, then apply incoming versions.
 /// All remote parameters are re-read from `.tresse/remotes.toml`.
 pub fn sync(root: &Path) -> Result<(usize, usize), String> {
-    commit(root)?;
-    let report = commands::sync::run(root).map_err(|e| e.to_string())?;
-    recover(root)?;
-    Ok(report)
+    let repo = repository(root, NetworkConnector);
+    invalidate_index(&repo)?;
+    let report = repo.perform_sync().map_err(|error| error.to_string())?;
+    Ok((report.sync.fetched.len(), report.sync.pushed))
 }
 
 /// Transport injection for offline tests; the key still comes from the file.
-pub fn sync_with(
-    root: &Path,
-    remote: &mut impl rdx_sync::RemoteKv,
-) -> Result<(usize, usize), String> {
-    let config = TresseConfig::load(root).map_err(|e| e.to_string())?;
-    let origin = config.origin().ok_or("remote is not configured")?;
-    let key =
-        tresse_lib::crypto::decode_key_b64(&origin.encryption_key).map_err(|e| e.to_string())?;
-    hydrate(root, remote, &key)?;
-    commit(root)?;
-    let report = commands::sync::exchange(root, remote, &key).map_err(|e| e.to_string())?;
-    hydrate(root, remote, &key)?;
-    recover(root)?;
-    Ok(report)
+pub fn sync_with(root: &Path, remote: &mut impl RemoteKv) -> Result<(usize, usize), String> {
+    let cell = RefCell::new(remote);
+    let repo = repository(root, BorrowedConnector { remote: &cell });
+    invalidate_index(&repo)?;
+    let report = repo.perform_sync().map_err(|error| error.to_string())?;
+    Ok((report.sync.fetched.len(), report.sync.pushed))
 }
 
-fn hydrate(root: &Path, remote: &impl rdx_sync::RemoteKv, key: &[u8; 32]) -> Result<(), String> {
-    let mut local = cas::open_local_store(root).map_err(|e| e.to_string())?;
-    let meta = cas::load_merged_meta(&local).map_err(|e| e.to_string())?;
-    let missing =
-        tresse_lib::partial_sync::content_fetch_plan(&meta, &local).map_err(|e| e.to_string())?;
-    tresse_lib::partial_sync::pull_remote_content(&mut local, remote, key, &missing)
-        .map_err(|e| e.to_string())?;
-    Ok(())
+/// A connector that hands the repository a caller-owned transport.
+struct BorrowedConnector<'a, 'b, R> {
+    remote: &'a RefCell<&'b mut R>,
+}
+
+struct BorrowedRemote<'a, 'b, R> {
+    remote: &'a RefCell<&'b mut R>,
+}
+
+impl<R: RemoteKv> RemoteKv for BorrowedRemote<'_, '_, R> {
+    fn list(&self, prefix: &str) -> Result<Vec<String>, SyncError> {
+        (*self.remote.borrow()).list(prefix)
+    }
+
+    fn get(&self, key: &str) -> Result<Vec<u8>, SyncError> {
+        (*self.remote.borrow()).get(key)
+    }
+
+    fn put(&mut self, key: &str, value: &[u8]) -> Result<(), SyncError> {
+        (*self.remote.borrow_mut()).put(key, value)
+    }
+
+    fn delete(&mut self, key: &str) -> Result<(), SyncError> {
+        (*self.remote.borrow_mut()).delete(key)
+    }
+}
+
+impl<'a, 'b, R: RemoteKv> RemoteConnector for BorrowedConnector<'a, 'b, R> {
+    type Remote = BorrowedRemote<'a, 'b, R>;
+
+    fn connect(&self, _config: &RemoteConfig) -> Result<Self::Remote, RepositoryError> {
+        Ok(BorrowedRemote {
+            remote: self.remote,
+        })
+    }
 }
 
 #[cfg(test)]

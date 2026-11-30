@@ -18,8 +18,9 @@ fn main() -> Result<(), String> {
     let (Some(dir), Some(config_string)) = (args.next(), args.next()) else {
         return Err("usage: sync_probe <ledger-dir> <config-string>".to_string());
     };
-    let remote = RemoteConfig::from_share_string(&config_string)?;
-    remote.validate()?;
+    let remote =
+        RemoteConfig::from_share_string(&config_string).map_err(|error| error.to_string())?;
+    remote.validate().map_err(|error| error.to_string())?;
 
     // A throwaway source: the probe writes nothing of its own to stamp.
     let mut store = Store::open(std::path::Path::new(&dir), remote::generate_source())?;

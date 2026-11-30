@@ -667,7 +667,7 @@ mod tests {
                 s3_secret_access_key: "test".into(),
                 repo_id: "ledger".into(),
                 encryption_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=".into(),
-                ..Default::default()
+                ..crate::remote::blank()
             }),
         )
         .unwrap();

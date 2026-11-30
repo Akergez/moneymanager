@@ -262,7 +262,7 @@ impl Onboarding {
             }
             Described::Fields => self.remote.read(cx)?,
         };
-        remote.validate()?;
+        remote.validate().map_err(|error| error.to_string())?;
         Ok(remote)
     }
 

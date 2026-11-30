@@ -1599,7 +1599,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users 0.5.3",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1834,7 +1834,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4341,9 +4341,8 @@ dependencies = [
 
 [[package]]
 name = "money-core"
-version = "3.1.1"
+version = "3.1.2"
 dependencies = [
- "base64 0.22.1",
  "chrono",
  "csv",
  "money-tresse",
@@ -4358,7 +4357,7 @@ dependencies = [
 
 [[package]]
 name = "money-manager"
-version = "3.1.1"
+version = "3.1.2"
 dependencies = [
  "async-channel",
  "chrono",
@@ -4380,17 +4379,11 @@ dependencies = [
 
 [[package]]
 name = "money-tresse"
-version = "3.1.1"
+version = "3.1.2"
 dependencies = [
- "libc",
  "rdx-rs",
- "rdx-sync",
- "rdx-sync-fs",
  "rdx-sync-s3",
- "serde",
- "serde_json",
  "tempfile",
- "toml 0.8.23",
  "tresse-lib",
 ]
 
@@ -4578,7 +4571,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5728,7 +5721,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5958,7 +5951,7 @@ dependencies = [
 [[package]]
 name = "rdx-rs"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "nom 7.1.3",
  "resumable-host",
@@ -5969,7 +5962,7 @@ dependencies = [
 [[package]]
 name = "rdx-sync"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -5981,7 +5974,7 @@ dependencies = [
 [[package]]
 name = "rdx-sync-fs"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "rdx-rs",
  "rdx-sync",
@@ -5990,7 +5983,7 @@ dependencies = [
 [[package]]
 name = "rdx-sync-s3"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "hmac",
  "rdx-rs",
@@ -6158,7 +6151,7 @@ dependencies = [
 [[package]]
 name = "resumable-host"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 
 [[package]]
 name = "resvg"
@@ -6363,7 +6356,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7290,7 +7283,7 @@ dependencies = [
  "getrandom 0.3.4",
  "once_cell",
  "rustix",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7726,9 +7719,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "tresse-config"
+version = "0.1.0"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
+dependencies = [
+ "base64 0.22.1",
+ "serde",
+ "thiserror 2.0.21",
+ "toml 0.8.23",
+ "tresse-lang",
+ "url",
+]
+
+[[package]]
 name = "tresse-core"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.2.17",
@@ -7742,7 +7748,7 @@ dependencies = [
 [[package]]
 name = "tresse-diff"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "rdx-rs",
  "tresse-hash",
@@ -7752,12 +7758,12 @@ dependencies = [
 [[package]]
 name = "tresse-hash"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 
 [[package]]
 name = "tresse-history"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "rdx-rs",
  "rdx-sync",
@@ -7769,8 +7775,10 @@ dependencies = [
 [[package]]
 name = "tresse-host"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
+ "getrandom 0.2.17",
+ "libc",
  "rdx-sync",
  "resumable-host",
  "tresse-hash",
@@ -7779,7 +7787,7 @@ dependencies = [
 [[package]]
 name = "tresse-lang"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "rdx-rs",
  "serde",
@@ -7792,7 +7800,7 @@ dependencies = [
 [[package]]
 name = "tresse-language-derive"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -7802,11 +7810,12 @@ dependencies = [
 [[package]]
 name = "tresse-lib"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "rdx-rs",
  "rdx-sync",
  "resumable-host",
+ "tresse-config",
  "tresse-core",
  "tresse-diff",
  "tresse-hash",
@@ -7822,12 +7831,12 @@ dependencies = [
 [[package]]
 name = "tresse-perf"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 
 [[package]]
 name = "tresse-rdx"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "rdx-rs",
 ]
@@ -7835,18 +7844,21 @@ dependencies = [
 [[package]]
 name = "tresse-repo"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "base64 0.22.1",
  "rdx-rs",
  "rdx-sync",
+ "rdx-sync-s3",
  "resumable-host",
  "serde",
  "serde_json",
  "toml 0.8.23",
+ "tresse-config",
  "tresse-core",
  "tresse-diff",
  "tresse-hash",
+ "tresse-history",
  "tresse-host",
  "tresse-lang",
  "tresse-perf",
@@ -7857,7 +7869,7 @@ dependencies = [
 [[package]]
 name = "tresse-storage"
 version = "0.1.0"
-source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#b5bf4cf0073fe94193d003b9751ec7dd5590841f"
+source = "git+https://gitlab.com/ragusseven/tresse.git?branch=master#ff6219b9c8ab97608747e7dd91303a5bed1147a1"
 dependencies = [
  "base64 0.22.1",
  "rdx-rs",

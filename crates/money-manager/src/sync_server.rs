@@ -265,7 +265,7 @@ fn finish_import(
         KeyChoice::Keep(key) => remote.encryption_key = key,
         KeyChoice::Generate => remote.encryption_key = generate_encryption_key()?,
     }
-    remote.validate()?;
+    remote.validate().map_err(|error| error.to_string())?;
     Ok(remote)
 }
 
@@ -456,7 +456,7 @@ mod tests {
             url: "https://sync.example".into(),
             repo_id: "money".into(),
             encryption_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=".into(),
-            ..Default::default()
+            ..money_core::remote::blank()
         };
         previous.storage_type = StorageType::Http;
         let link = returned(

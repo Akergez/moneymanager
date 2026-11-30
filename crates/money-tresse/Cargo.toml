@@ -6,17 +6,10 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-tresse-lib = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master" }
-rdx-rs = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master" }
-rdx-sync = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master" }
-rdx-sync-fs = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master" }
+tresse-lib = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master", features = ["fs"] }
+# The server connect page is the one piece with no Tresse facade re-export yet.
 rdx-sync-s3 = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master" }
-serde.workspace = true
-serde_json.workspace = true
-toml = "0.8"
-
-[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
-libc = "0.2"
 
 [dev-dependencies]
+rdx-rs = { git = "https://gitlab.com/ragusseven/tresse.git", branch = "master" }
 tempfile = "3"

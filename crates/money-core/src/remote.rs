@@ -1,13 +1,30 @@
 //! Tresse remote configuration; persisted only in `.tresse/remotes.toml`.
-use base64::Engine;
 pub use money_tresse::{
     KeyChoice, RemoteConfig, StorageType, choose_key, connect_url, marks_new_repository,
 };
 pub const DEFAULT_CURRENCY: &str = "RUB";
+
+/// An all-empty remote: the form's starting value, and fields tests do not
+/// care about.
+pub fn blank() -> RemoteConfig {
+    RemoteConfig {
+        storage_type: StorageType::default(),
+        url: String::new(),
+        token: String::new(),
+        repo_id: String::new(),
+        encryption_key: String::new(),
+        s3_endpoint: String::new(),
+        s3_region: String::new(),
+        s3_bucket: String::new(),
+        s3_access_key_id: String::new(),
+        s3_secret_access_key: String::new(),
+    }
+}
+
 /// A fresh base64 encryption key, as `encryption_key` wants it.
 pub fn generate_encryption_key() -> Result<String, String> {
-    let key = rdx_sync::crypto::generate_key().map_err(|e| e.to_string())?;
-    Ok(base64::engine::general_purpose::STANDARD.encode(key))
+    let key = rdx_sync::crypto::generate_key().map_err(|error| error.to_string())?;
+    Ok(rdx_sync::crypto::encode_key_b64(&key))
 }
 
 /// A fresh native RDX writer source. It is embedded in document stamps, not

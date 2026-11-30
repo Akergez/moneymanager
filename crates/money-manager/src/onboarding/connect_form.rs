@@ -247,7 +247,7 @@ mod tests {
         let server = RemoteConfig {
             storage_type: StorageType::Http,
             url: "https://sync.example.com/".into(),
-            ..Default::default()
+            ..money_core::remote::blank()
         };
         assert_eq!(describe(&server), "sync.example.com");
         let bucket = RemoteConfig {
@@ -255,7 +255,7 @@ mod tests {
             s3_endpoint: "https://s3.eu-central-1.amazonaws.com".into(),
             s3_bucket: "money".into(),
             repo_id: "ledger".into(),
-            ..Default::default()
+            ..money_core::remote::blank()
         };
         assert_eq!(
             describe(&bucket),

@@ -167,7 +167,7 @@ impl SettingsForm {
                 self.error = None;
                 Notice::new("Config string copied. It holds the keys.").push(window, cx);
             }
-            Err(error) => self.error = Some(error.into()),
+            Err(error) => self.error = Some(error.to_string().into()),
         }
         cx.notify();
     }
@@ -230,7 +230,7 @@ impl SettingsForm {
         let remote = if RemoteFields::is_blank(&remote) {
             None
         } else if let Err(error) = remote.validate() {
-            self.error = Some(error.into());
+            self.error = Some(error.to_string().into());
             cx.notify();
             return false;
         } else {
@@ -460,7 +460,7 @@ impl SettingsForm {
     fn render_custom_tab(&self, cx: &mut Context<Self>) -> Fields {
         let gap = cx.scale().space_s;
         let clear = self.command("clear-sync", "Clear fields", cx, |this, window, cx| {
-            this.remote.fill(&RemoteConfig::default(), window, cx);
+            this.remote.fill(&money_core::remote::blank(), window, cx);
             this.error = None;
             cx.notify();
         });
