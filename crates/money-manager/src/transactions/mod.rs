@@ -215,6 +215,15 @@ fn uses_table(env: Env) -> bool {
     env.input() == InputMode::Pointer && env.width() != WidthClass::Compact
 }
 
+#[derive(Clone, Copy, PartialEq)]
+struct RecordsCacheKey {
+    generation: u64,
+    table: bool,
+    with_comments: bool,
+    all_accounts: bool,
+    accent: gpui_kit::Hsla,
+}
+
 pub struct TransactionsView {
     book: Entity<Book>,
     mode: Mode,
@@ -223,6 +232,10 @@ pub struct TransactionsView {
     filter: Option<Filter>,
     rows: Rc<Vec<EntryRow>>,
     table_order: Option<(TableSort, Rc<Vec<EntryRow>>)>,
+    /// Incremented whenever `rows` or `table_order` changes so `render`
+    /// reuses the cached `Rc<Vec<Record>>` in O(1) during scrolling.
+    generation: u64,
+    cached_records: Option<(RecordsCacheKey, Rc<Vec<Record>>)>,
     /// The record the keyboard is on.
     selected: Option<Vec<u8>>,
     scroll: RecordsScroll,
@@ -243,6 +256,8 @@ impl TransactionsView {
             filter,
             rows: Rc::new(Vec::new()),
             table_order: None,
+            generation: 0,
+            cached_records: None,
             selected: None,
             scroll: RecordsScroll::new(),
             _subscriptions: subscriptions,
@@ -298,6 +313,8 @@ impl TransactionsView {
         if let Some((sort, table_rows)) = &mut self.table_order {
             *table_rows = sorted_table_rows(&self.rows, *sort);
         }
+        self.generation = self.generation.wrapping_add(1);
+        self.cached_records = None;
         cx.notify();
     }
 
@@ -305,6 +322,8 @@ impl TransactionsView {
         let current = self.table_order.as_ref().map(|(sort, _)| *sort);
         self.table_order =
             next_sort(current, column).map(|sort| (sort, sorted_table_rows(&self.rows, sort)));
+        self.generation = self.generation.wrapping_add(1);
+        self.cached_records = None;
         cx.notify();
     }
 
@@ -437,36 +456,52 @@ impl Render for TransactionsView {
         let rows = self.visible_rows(table).clone();
         let all_accounts = self.book.read(cx).shows_all_accounts();
         let account_column = all_accounts && table;
-        let records: Vec<Record> = rows
-            .iter()
-            .map(|row| {
-                let look = row.look(cx);
-                // On a phone the account goes under the date; with columns
-                // it has one of its own.
-                let date = match all_accounts && !table {
-                    true => SharedString::from(format!("{} · {}", row.date, row.account)),
-                    false => row.date.clone(),
-                };
-                let mut cells = vec![
-                    row.short_id.clone(),
-                    row.amount.clone(),
-                    row.category.clone(),
-                    date,
-                ];
-                if account_column {
-                    cells.push(row.account.clone());
-                }
-                if with_comments {
-                    cells.push(row.entry.comment.clone().unwrap_or_default().into());
-                }
-                Record::new(row.element_id(), cells)
-                    .tile(look.icon, look.color)
-                    .pills(row.pills(cx))
-            })
-            .collect();
-        let selected = rows
-            .iter()
-            .find(|row| Some(&row.entry.id) == self.selected.as_ref())
+        let cache_key = RecordsCacheKey {
+            generation: self.generation,
+            table,
+            with_comments,
+            all_accounts,
+            accent: cx.colors().accent,
+        };
+        let records = match &self.cached_records {
+            Some((key, cached)) if *key == cache_key => Rc::clone(cached),
+            _ => {
+                let built: Rc<Vec<Record>> = Rc::new(
+                    rows.iter()
+                        .map(|row| {
+                            let look = row.look(cx);
+                            // On a phone the account goes under the date; with
+                            // columns it has one of its own.
+                            let date = match all_accounts && !table {
+                                true => SharedString::from(format!("{} · {}", row.date, row.account)),
+                                false => row.date.clone(),
+                            };
+                            let mut cells = vec![
+                                row.short_id.clone(),
+                                row.amount.clone(),
+                                row.category.clone(),
+                                date,
+                            ];
+                            if account_column {
+                                cells.push(row.account.clone());
+                            }
+                            if with_comments {
+                                cells.push(row.entry.comment.clone().unwrap_or_default().into());
+                            }
+                            Record::new(row.element_id(), cells)
+                                .tile(look.icon, look.color)
+                                .pills(row.pills(cx))
+                        })
+                        .collect(),
+                );
+                self.cached_records = Some((cache_key, Rc::clone(&built)));
+                built
+            }
+        };
+        let selected = self
+            .selected
+            .as_ref()
+            .and_then(|sel| rows.iter().find(|row| &row.entry.id == sel))
             .map(EntryRow::element_id);
         // The columns in the order the brief names them, sharing the width
         // by what each is read for: the category most, the comment, rarely
@@ -504,7 +539,7 @@ impl Render for TransactionsView {
         let view = cx.entity().downgrade();
         let sorter = view.clone();
         table
-            .shared(Rc::new(records))
+            .shared(records)
             .selected(selected)
             .fill(&self.scroll)
             .on_sort(move |column, _, cx| {

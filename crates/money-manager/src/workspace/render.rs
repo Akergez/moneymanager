@@ -270,13 +270,19 @@ impl Workspace {
         match place {
             Place::Section(section) => self.render_page(*section, env, cx),
             Place::Records(mode, filter) => self.render_records(*mode, filter, page, env, cx),
-            Place::Account(id) => self.render_account(id, page, cx),
+            Place::Account(id) => self.render_account(id, page, env, cx),
         }
     }
 
     /// The page of one account: its balance, what the balance is made of, and
     /// the amount it holds now — the one figure a person thinks in.
-    fn render_account(&self, id: &[u8], page: Page, cx: &mut Context<Self>) -> AnyElement {
+    fn render_account(
+        &self,
+        id: &[u8],
+        page: Page,
+        env: Env,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let Some(view) = self.account_page.clone() else {
             return gpui_kit::Empty.into_any_element();
         };
@@ -298,12 +304,18 @@ impl Workspace {
         // The page is about one amount; recording a new record belongs to the
         // screens that list records, and to the account menu.
         let commands = vec![edit];
+        let scale = cx.scale();
         Screen::new("account", title)
             .subtitle(detail)
             .up(page.up())
             .commands(commands)
             .scrolls(true)
-            .content(view)
+            .content(
+                div()
+                    .w_full()
+                    .when(!env.is_compact(), |area| area.px(scale.space_l))
+                    .child(view),
+            )
             .into_any_element()
     }
 
@@ -427,12 +439,18 @@ impl Workspace {
         if env.is_compact() {
             commands.push(self.new_command(cx));
         }
+        let scale = cx.scale();
         Screen::new("records", title)
             .subtitle(subtitle)
             .up(page.up())
             .commands(commands)
             .scrolls(false)
-            .content(view)
+            .content(
+                div()
+                    .size_full()
+                    .when(!env.is_compact(), |area| area.px(scale.space_l))
+                    .child(view),
+            )
             .into_any_element()
     }
 
@@ -472,6 +490,7 @@ impl Workspace {
                 div()
                     .w_full()
                     .pt(scale.space_s)
+                    .when(!env.is_compact(), |area| area.px(scale.space_l))
                     .when(!scrolls, |area| area.flex_1().min_h_0())
                     .child(view),
             );
@@ -530,6 +549,7 @@ impl Render for Workspace {
                 },
             )
             .primary(self.new_command(cx))
+            .content_gutter(false)
             .expanded(self.rail_expanded)
             .nav_width(self.nav_width)
             .on_resize({

@@ -1919,8 +1919,8 @@ dependencies = [
 
 [[package]]
 name = "fiber"
-version = "0.7.0"
-source = "git+https://github.com/Akergez/gpui-mobile-components?tag=v0.7.0#a69121bea6e9cd4e330a8fa4aa3affe2122cb851"
+version = "0.7.1"
+source = "git+https://github.com/Akergez/gpui-mobile-components?tag=v0.7.1#742f81c2af64f6d1e80d0c028e387a0dbb51ce34"
 dependencies = [
  "chrono",
  "gpui-adaptive-colors",
@@ -4341,7 +4341,7 @@ dependencies = [
 
 [[package]]
 name = "money-core"
-version = "3.1.2"
+version = "3.2.0"
 dependencies = [
  "chrono",
  "csv",
@@ -4357,7 +4357,7 @@ dependencies = [
 
 [[package]]
 name = "money-manager"
-version = "3.1.2"
+version = "3.2.0"
 dependencies = [
  "async-channel",
  "chrono",
@@ -4379,7 +4379,7 @@ dependencies = [
 
 [[package]]
 name = "money-tresse"
-version = "3.1.2"
+version = "3.2.0"
 dependencies = [
  "rdx-rs",
  "rdx-sync-s3",
