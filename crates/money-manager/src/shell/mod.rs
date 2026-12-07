@@ -6,7 +6,7 @@
 //! says so rather than offering to make a new one over it.
 //!
 //! [`Shell`] is the one view the window holds. It owns the stage, and draws
-//! it in the window's [`gpui_adaptive::AppFrame`]: the title bar on a
+//! it in the window's [`fiber::AppFrame`]: the title bar on a
 //! desktop, the room under the status bar on a phone, and the sheets and
 //! notices over everything.
 
@@ -54,6 +54,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("ctrl-shift-e", ExportCsv, Some(CONTEXT)),
         KeyBinding::new("ctrl-s", SyncNow, Some(CONTEXT)),
         KeyBinding::new("ctrl-,", OpenSettings, Some(CONTEXT)),
+        KeyBinding::new("ctrl-shift-r", ToggleRail, Some(CONTEXT)),
     ]);
     cx.on_action(|_: &Quit, cx| cx.quit());
 

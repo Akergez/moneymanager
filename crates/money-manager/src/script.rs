@@ -63,8 +63,8 @@
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
-use gpui_adaptive::theme::ThemeMode;
-use gpui_adaptive::{ActiveColors as _, Sheet};
+use fiber::theme::ThemeMode;
+use fiber::{ActiveColors as _, Sheet};
 use gpui_kit::{
     AnyWindowHandle, App, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput, Point, ScrollDelta, ScrollWheelEvent,
@@ -228,7 +228,7 @@ fn observe(what: &str, window: &mut Window, cx: &mut App) -> Option<String> {
         "themes" => return Some(crate::themes::count(cx).to_string()),
         "light-theme" => return Some(crate::themes::worn(ThemeMode::Light, cx).to_string()),
         "dark-theme" => return Some(crate::themes::worn(ThemeMode::Dark, cx).to_string()),
-        "wearing" => return Some(gpui_adaptive::theme::name(cx).to_string()),
+        "wearing" => return Some(fiber::theme::name(cx).to_string()),
         "remote" => {
             let set = Settings::global(cx).remote().ok()?.is_some();
             return Some(if set { "yes" } else { "no" }.to_string());

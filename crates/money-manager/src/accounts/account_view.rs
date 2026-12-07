@@ -6,8 +6,8 @@
 //! rewriting history: setting the amount the account holds now, which moves
 //! the opening balance and leaves every record as it is.
 
-use gpui_adaptive::prim::{Text, column, row};
-use gpui_adaptive::{ActiveScale as _, Collection, Command, ListRow, Note, Tone};
+use fiber::prim::{Text, column, row};
+use fiber::{ActiveScale as _, Collection, Command, ListRow, Note, Tone};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Context, Entity, SharedString, Subscription, Window};
 use money_core::format::format_money;

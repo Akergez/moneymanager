@@ -3,7 +3,7 @@
 //! Shared by the first-run form and the settings form, so the two cannot
 //! come to disagree about what a remote is made of.
 
-use gpui_adaptive::{Fields, Labelled, Purpose, Segments, TextField, TextFieldState};
+use fiber::{Fields, Labelled, Purpose, Segments, TextField, TextFieldState};
 use gpui_kit::{App, AppContext, Context, Entity, Window};
 use money_core::remote::{RemoteConfig, StorageType};
 

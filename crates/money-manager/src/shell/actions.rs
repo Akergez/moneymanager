@@ -23,7 +23,8 @@ gpui_kit::actions!(
         ImportCsv,
         ExportCsv,
         SyncNow,
-        OpenSettings
+        OpenSettings,
+        ToggleRail
     ]
 );
 

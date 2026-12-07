@@ -6,8 +6,8 @@
 //! only way to judge a theme is to see it. The registry is asked for its
 //! list when its section is first opened and searched locally after that.
 
-use gpui_adaptive::theme::ThemeMode;
-use gpui_adaptive::{Choice, ChoiceEvent, ChoiceOption, ChoiceState, Command, Setting};
+use fiber::theme::ThemeMode;
+use fiber::{Choice, ChoiceEvent, ChoiceOption, ChoiceState, Command, Setting};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AppContext, Context, Entity, Subscription, Window, div, rems};
 use gpui_zed_themes::{Browser, BrowserEvent};
@@ -77,7 +77,9 @@ impl ThemeRows {
             (&self.dark, ThemeMode::Dark),
         ] {
             let (options, worn) = (options(mode, cx), themes::worn(mode, cx));
-            state.update(cx, |state, cx| state.set_options(options, Some(worn), window, cx));
+            state.update(cx, |state, cx| {
+                state.set_options(options, Some(worn), window, cx)
+            });
         }
         cx.notify();
     }
@@ -104,7 +106,8 @@ impl ThemeRows {
             if self.browsing { "Done" } else { "Browse…" },
         )
         .on_trigger(move |window, cx| {
-            form.update(cx, |form, cx| form.themes.browse(window, cx)).ok();
+            form.update(cx, |form, cx| form.themes.browse(window, cx))
+                .ok();
         });
         let more = Setting::new("More themes")
             .detail("From the Zed editor's registry")

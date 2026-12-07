@@ -10,9 +10,9 @@
 //! behind the toolkit's two modes, so choosing between light and dark here
 //! goes on being a matter of `Theme::change`.
 
+use fiber::ActiveScale as _;
+use fiber::theme::{Theme, ThemeMode};
 use gpui_adaptive_colors::{AdaptiveColors, Color, Options, Seed, Source};
-use gpui_adaptive::theme::{Theme, ThemeMode};
-use gpui_adaptive::ActiveScale as _;
 use gpui_kit::{App, Pixels, Window};
 
 use crate::settings::Settings;
@@ -283,7 +283,8 @@ fn base_sizes(cx: &App) -> (Pixels, Pixels) {
     let body = cx.scale().body.0;
     let default = InterfaceSize::for_platform().factor();
     (
-        text.size.map_or(library, |size| rem_for(size, body, default)),
+        text.size
+            .map_or(library, |size| rem_for(size, body, default)),
         text.mono_size.map_or(library_mono, |size| size / default),
     )
 }

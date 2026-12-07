@@ -19,8 +19,8 @@ mod entry_dialog;
 use std::cmp::Ordering;
 use std::rc::Rc;
 
-use gpui_adaptive::records::ScrollStrategy;
-use gpui_adaptive::{
+use fiber::records::ScrollStrategy;
+use fiber::{
     ActiveColors as _, Column, ColumnRole, Command, Empty, Env, InputMode, Pill, Record, Records,
     RecordsScroll, WidthClass,
 };
@@ -321,8 +321,7 @@ impl TransactionsView {
         if self.rows.is_empty() {
             return String::new();
         }
-        let mut totals: std::collections::BTreeMap<&str, f64> =
-            std::collections::BTreeMap::new();
+        let mut totals: std::collections::BTreeMap<&str, f64> = std::collections::BTreeMap::new();
         for row in self.rows.iter() {
             *totals.entry(row.currency.as_str()).or_default() += row.entry.amount;
         }

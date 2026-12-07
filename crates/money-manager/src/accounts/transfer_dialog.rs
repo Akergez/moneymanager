@@ -5,7 +5,7 @@
 //! are typed so a slipped digit is seen before it is saved. Accounts in one
 //! currency move the same amount, so there is one field for it.
 
-use gpui_adaptive::{
+use fiber::{
     Choice, ChoiceEvent, ChoiceOption, ChoiceState, DateField, DateFieldState, FieldEvent, Fields,
     Form, Note, Notice, Purpose, TextField, TextFieldState, Tone,
 };
@@ -72,13 +72,15 @@ impl TransferForm {
 
         // The rate line and the two currency labels follow what is typed
         // and chosen.
-        let redraw_on_typing =
-            |this: &mut Self, _: Entity<TextFieldState>, event: &FieldEvent, cx: &mut Context<Self>| {
-                if matches!(event, FieldEvent::Change) {
-                    this.error = None;
-                    cx.notify();
-                }
-            };
+        let redraw_on_typing = |this: &mut Self,
+                                _: Entity<TextFieldState>,
+                                event: &FieldEvent,
+                                cx: &mut Context<Self>| {
+            if matches!(event, FieldEvent::Change) {
+                this.error = None;
+                cx.notify();
+            }
+        };
         let subscriptions = vec![
             cx.subscribe(&amount_from, redraw_on_typing),
             cx.subscribe(&amount_to, redraw_on_typing),
@@ -207,9 +209,9 @@ impl Render for TransferForm {
         let (from_currency, to_currency) = self.currencies(cx);
         let one_amount = self.one_amount(cx);
         let rate = self.rate(cx);
-        let received = TextField::new(&self.amount_to).label(format!("Amount received, {to_currency}"));
-        let fields = Fields::new()
-            .child(Choice::new(&self.from).label("From").id("transfer-from"));
+        let received =
+            TextField::new(&self.amount_to).label(format!("Amount received, {to_currency}"));
+        let fields = Fields::new().child(Choice::new(&self.from).label("From").id("transfer-from"));
         // One currency changes hands as it is: the same amount leaves and
         // arrives, so there is nothing else to type.
         let fields = if one_amount {
@@ -253,7 +255,9 @@ pub fn open_transfer_dialog(book: &Entity<Book>, window: &mut Window, cx: &mut A
     let amount = form.read(cx).amount_field(cx).focus_handle(cx);
     let saving = form.clone();
     Form::new("New transfer", form)
-        .commit("Transfer", move |_, cx| saving.update(cx, |form, cx| form.submit(cx)))
+        .commit("Transfer", move |_, cx| {
+            saving.update(cx, |form, cx| form.submit(cx))
+        })
         .focus(amount)
         .open(window, cx);
 }

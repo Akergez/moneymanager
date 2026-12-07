@@ -12,9 +12,9 @@ shot:all-accounts
 # In the form, "Savings · USD" instead of the account it starts on.
 key:ctrl-n
 wait:900
-click:620,233
+click:620,245
 wait:700
-click:620,275
+click:500,290
 wait:500
 click:620,168
 wait:200
@@ -26,9 +26,9 @@ expect:dialog=closed
 expect:records=45
 expect:balance=1 054 237.45 ₽ · 1 704.00 $
 # Choosing an account on the screen narrows every list to it.
-click:756,58
+click:842,32
 wait:700
-click:800,122
+click:960,98
 wait:700
 expect:account=Savings
 expect:records=1
@@ -45,9 +45,9 @@ expect:records=2
 expect:balance=1 694.00 $
 shot:all-accounts-savings
 # And back to all of them, expense and income alike.
-click:756,58
+click:842,32
 wait:700
-click:800,92
+click:960,55
 wait:700
 expect:account=
 expect:records=46

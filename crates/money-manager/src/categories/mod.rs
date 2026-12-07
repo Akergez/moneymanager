@@ -22,8 +22,8 @@ mod delete_dialog;
 
 use std::rc::Rc;
 
-use gpui_adaptive::prim::{key_pressable, testable};
-use gpui_adaptive::{
+use fiber::prim::{key_pressable, testable};
+use fiber::{
     ActiveColors as _, ActiveScale as _, Collection, Command, Empty, Env, Icon, ListRow,
     SectionHeader, Sizable as _, Stack, Text, TileSize, WidthClass,
 };

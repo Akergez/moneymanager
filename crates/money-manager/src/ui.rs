@@ -1,20 +1,20 @@
 //! Small pieces every screen draws with.
 //!
-//! The window is drawn with the design system (`gpui-adaptive`): its intents
+//! The window is drawn with the design system (`fiber`): its intents
 //! for what a person does, its primitives for the parts of this application
 //! no intent is. What is here holds no state and knows nothing of the ledger
 //! beyond how a category looks.
 
 use std::sync::{Arc, OnceLock};
 
-use gpui_adaptive::{Tile, TileSize};
+use fiber::{Tile, TileSize};
 use gpui_kit::{Image, ImageFormat};
 
 use crate::book::CategoryLook;
 
 /// The full icon catalogue: what a category can wear goes well past the
 /// system's set.
-pub use gpui_adaptive::Lucide;
+pub use fiber::Lucide;
 
 /// The application's own icon — the same file the desktop shows in its
 /// launcher.

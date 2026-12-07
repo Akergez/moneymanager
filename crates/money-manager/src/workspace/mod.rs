@@ -14,7 +14,7 @@ mod render;
 
 use std::rc::Rc;
 
-use gpui_adaptive::{NavigatorState, Notice, Route, Tone, WidthClass};
+use fiber::{ActiveScale as _, NavigatorState, Notice, Route, Tone, WidthClass};
 use gpui_kit::{AppContext, Context, Entity, FocusHandle, Subscription, Window};
 
 use crate::accounts::AccountView;
@@ -106,6 +106,11 @@ pub struct Workspace {
     focus: FocusHandle,
     /// The width the last frame was drawn at, for a UI scenario to ask about.
     width: WidthClass,
+    /// Whether the navigation is stretched out into the sidebar.
+    rail_expanded: bool,
+    /// The navigation's width once its split handle has been dragged, in
+    /// rems; `None` follows the width class.
+    nav_width: Option<f32>,
     /// The sync state last reported, so each outcome is announced once.
     announced: SyncState,
     _book: Subscription,
@@ -212,6 +217,7 @@ impl Workspace {
             this.leave_missing_page(cx);
             cx.notify();
         });
+        let width = WidthClass::of(window);
         Workspace {
             book,
             screen: Section::Transactions,
@@ -224,7 +230,11 @@ impl Workspace {
             records: None,
             account_page: None,
             focus: cx.focus_handle(),
-            width: WidthClass::Expanded,
+            width,
+            // The sidebar is the Expanded window's own; a Medium one starts
+            // as the rail the handle can stretch out.
+            rail_expanded: width == WidthClass::Expanded,
+            nav_width: None,
             announced,
             _book: watch,
         }
@@ -244,6 +254,42 @@ impl Workspace {
 
     pub fn width(&self) -> WidthClass {
         self.width
+    }
+
+    /// Stretches the navigation out into the sidebar, or draws it as the
+    /// rail: the icons keep their heights, so nothing moves up or down.
+    pub fn toggle_rail(&mut self, cx: &mut Context<Self>) {
+        let (rail, sidebar) = (cx.scale().rail.0, cx.scale().sidebar.0);
+        let current = self
+            .nav_width
+            .unwrap_or(if self.rail_expanded { sidebar } else { rail });
+        self.set_rail_expanded(current <= rail, cx);
+    }
+
+    /// Stretches the navigation into the sidebar (`true`) or folds it to the
+    /// rail (`false`). A rail exists only beside a wide page; the split handle
+    /// and the shortcut do nothing where the window has no room for both.
+    pub fn set_rail_expanded(&mut self, expanded: bool, cx: &mut Context<Self>) {
+        if self.width == WidthClass::Compact {
+            return;
+        }
+        let width = if expanded {
+            cx.scale().sidebar.0
+        } else {
+            cx.scale().rail.0
+        };
+        self.set_nav_width(width, cx);
+    }
+
+    /// The split handle's every step: the navigation is exactly as wide as
+    /// the pointer puts it, in rems so that it follows the interface's zoom.
+    pub fn set_nav_width(&mut self, width: f32, cx: &mut Context<Self>) {
+        if self.width == WidthClass::Compact {
+            return;
+        }
+        self.nav_width = Some(width);
+        self.rail_expanded = width > cx.scale().rail.0;
+        cx.notify();
     }
 
     pub fn charts(&self) -> &Entity<ChartsView> {

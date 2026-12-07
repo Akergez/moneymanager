@@ -10,7 +10,7 @@ wait:600
 expect:screen=tags
 expect:tags=2
 # "Friends": the coffee, the movies and the dinner, five months of them.
-click:344,168
+click:500,182
 wait:900
 expect:page=records
 expect:page-records=15
@@ -37,7 +37,7 @@ expect:tags=3
 # record made on its page is in it.
 key:ctrl-2
 wait:600
-click:360,200
+click:500,232
 wait:900
 expect:page=records
 expect:page-records=16
@@ -55,7 +55,7 @@ key:alt-left
 wait:700
 expect:page=categories
 # Another screen closes the page too.
-click:360,200
+click:500,232
 wait:900
 expect:page=records
 key:ctrl-1

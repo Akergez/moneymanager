@@ -5,21 +5,20 @@
 # arrived in the other, and the rate between them is what the two imply.
 wait:2500
 expect:accounts=2
-click:910,58
+click:950,32
 wait:900
 expect:dialog=open
 type:100
-click:620,365
+click:620,440
 type:9200
 wait:300
-# The rate line has grown the form: the button sits lower than before it.
-click:725,571
+key:enter
 wait:900
 expect:dialog=closed
 expect:balance=1 054 137.45 ₽ · 10 916.50 $
-click:756,58
+click:842,32
 wait:700
-click:800,122
+click:960,98
 wait:700
 expect:account=Savings
 expect:balance=10 916.50 $

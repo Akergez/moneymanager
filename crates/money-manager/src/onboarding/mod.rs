@@ -13,7 +13,7 @@
 mod connect_form;
 mod render;
 
-use gpui_adaptive::{FieldEvent, Purpose, TextFieldState};
+use fiber::{FieldEvent, Purpose, TextFieldState};
 use gpui_kit::{
     App, AppContext, Context, Entity, EventEmitter, SharedString, Subscription, Window,
 };

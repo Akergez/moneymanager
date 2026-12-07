@@ -5,7 +5,7 @@
 # nothing recorded. The second tab holds every field of a storage.
 wait:2000
 expect:onboarding=server
-click:620,600
+click:620,660
 wait:300
 type:not-a-config-string
 wait:300
@@ -14,7 +14,7 @@ wait:800
 expect:stage=welcome
 expect:onboarding=server
 expect:remote=no
-click:523,197
+click:735,240
 wait:600
 expect:onboarding=custom
 shot:first-run-custom

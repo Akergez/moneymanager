@@ -8,7 +8,7 @@
 //! removed category's without a name; a merged tag is shown as the tag it
 //! went into, a removed one not at all. A deletion is not undone from here.
 
-use gpui_adaptive::{Choice, ChoiceOption, ChoiceState, Fields, Form, Note, Tone};
+use fiber::{Choice, ChoiceOption, ChoiceState, Fields, Form, Note, Tone};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AppContext, Context, Entity, SharedString, Window};
 use money_core::models::CategoryState;

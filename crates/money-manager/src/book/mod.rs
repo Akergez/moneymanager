@@ -1203,15 +1203,8 @@ mod tests {
             date: NaiveDate::from_ymd_opt(2026, 11, 7).unwrap(),
             tags: vec![a.id.clone(), b.id.clone()],
         };
-        let made = Expense::create(
-            store,
-            &food.id,
-            5.0,
-            None,
-            draft.date,
-            &draft.account_id,
-        )
-        .unwrap();
+        let made =
+            Expense::create(store, &food.id, 5.0, None, draft.date, &draft.account_id).unwrap();
         Tag::set_for_record(store, TagKind::Expense, &made.id, &draft.tags).unwrap();
         book.reload().unwrap();
         let entry = &book.entries(Mode::Expense)[0];

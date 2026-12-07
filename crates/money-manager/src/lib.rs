@@ -2,7 +2,7 @@
 //!
 //! The ledger itself — the records, the RDX store they are kept in and the
 //! sync — is the `money-core` crate, which knows nothing of an interface.
-//! This crate is the interface, drawn with the `gpui-adaptive` design system
+//! This crate is the interface, drawn with the `fiber` design system
 //! (gpui-kit underneath), once for a pointer and a finger alike, with one
 //! module per thing a person does:
 //!
@@ -24,6 +24,8 @@ mod appearance;
 mod book;
 mod categories;
 mod charts;
+#[cfg(test)]
+mod connect_flow;
 mod onboarding;
 mod paths;
 #[cfg(target_os = "android")]
@@ -33,8 +35,6 @@ mod settings;
 mod settings_dialog;
 mod shell;
 mod sync_server;
-#[cfg(test)]
-mod connect_flow;
 mod themes;
 mod transactions;
 mod ui;
@@ -74,7 +74,7 @@ pub fn run() {
         .init();
 
     gpui_kit::application()
-        .with_assets(gpui_adaptive::AllAssets)
+        .with_assets(fiber::AllAssets)
         .run(start);
 }
 
@@ -84,7 +84,7 @@ fn start(cx: &mut gpui_kit::App) {
     // On Android `launch::run` has done this already.
     #[cfg(not(target_os = "android"))]
     gpui_android_glue::init(cx);
-    gpui_adaptive::init(input_mode(), cx);
+    fiber::init(input_mode(), cx);
     settings::Settings::install(cx);
     #[cfg(target_os = "android")]
     sync_server::install_deep_links();
@@ -101,11 +101,12 @@ fn start(cx: &mut gpui_kit::App) {
 /// A finger on Android; a pointer everywhere else, unless
 /// `MONEY_MANAGER_INPUT=touch` asks for a desktop window drawn for a finger,
 /// which is how the phone's skin is looked at and scripted without a phone.
-fn input_mode() -> gpui_adaptive::InputMode {
-    if cfg!(target_os = "android") || std::env::var("MONEY_MANAGER_INPUT").as_deref() == Ok("touch") {
-        gpui_adaptive::InputMode::Touch
+fn input_mode() -> fiber::InputMode {
+    if cfg!(target_os = "android") || std::env::var("MONEY_MANAGER_INPUT").as_deref() == Ok("touch")
+    {
+        fiber::InputMode::Touch
     } else {
-        gpui_adaptive::InputMode::Pointer
+        fiber::InputMode::Pointer
     }
 }
 
@@ -121,7 +122,7 @@ fn android_main(app: gpui_android_glue::launch::AndroidApp) {
     run(
         app,
         Config::new("money-manager").filter("warn,money_manager=info"),
-        gpui_adaptive::AllAssets,
+        fiber::AllAssets,
         start,
     );
 }

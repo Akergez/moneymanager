@@ -5,7 +5,7 @@
 //! it takes the difference between the amount typed and the one the records
 //! add up to, so the balance comes out as typed and no record is touched.
 
-use gpui_adaptive::{Fields, Form, Note, Purpose, TextField, TextFieldState, Tone};
+use fiber::{Fields, Form, Note, Purpose, TextField, TextFieldState, Tone};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AppContext, Context, Entity, Focusable, SharedString, Window};
 use money_core::format::{format_amount, parse_amount};

@@ -1,6 +1,6 @@
 //! The account form: a name, a currency and what it held to begin with.
 
-use gpui_adaptive::{Fields, Form, Note, Purpose, TextField, TextFieldState, Tone};
+use fiber::{Fields, Form, Note, Purpose, TextField, TextFieldState, Tone};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AppContext, Context, Entity, Focusable, SharedString, Window};
 use money_core::format::{format_amount, parse_amount};
@@ -35,8 +35,16 @@ impl AccountForm {
                 state
             })
         };
-        let name = input(Purpose::Message, editing.as_ref().map(|a| a.name.clone()), "Savings");
-        let currency = input(Purpose::Plain, editing.as_ref().map(|a| a.currency.clone()), "USD");
+        let name = input(
+            Purpose::Message,
+            editing.as_ref().map(|a| a.name.clone()),
+            "Savings",
+        );
+        let currency = input(
+            Purpose::Plain,
+            editing.as_ref().map(|a| a.currency.clone()),
+            "USD",
+        );
         let opening_balance = input(
             Purpose::Number,
             editing
@@ -127,7 +135,9 @@ pub fn open_account_dialog(
     let name = form.read(cx).name.focus_handle(cx);
     let saving = form.clone();
     Form::new(title, form)
-        .commit(commit, move |_, cx| saving.update(cx, |form, cx| form.submit(cx)))
+        .commit(commit, move |_, cx| {
+            saving.update(cx, |form, cx| form.submit(cx))
+        })
         .focus(name)
         .open(window, cx);
 }

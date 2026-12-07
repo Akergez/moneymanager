@@ -13,30 +13,30 @@ expect:screen=charts
 expect:bars-chosen=0
 expect:line-chosen=0
 # "Transfer", in the bars' row of chips.
-click:595,253
+click:768,272
 wait:500
 expect:bars-chosen=1
 expect:line-chosen=0
 # "Utilities" beside it: now two.
-click:380,253
+click:532,272
 wait:500
 expect:bars-chosen=2
 # "All" puts everything back.
-click:304,253
+click:442,272
 wait:500
 expect:bars-chosen=0
-click:595,253
+click:768,272
 wait:500
 expect:bars-chosen=1
 # Down to the running total, and "Utilities" in its row.
 scroll:700,500,-2000
 wait:1200
-click:380,444
+click:532,395
 wait:500
 expect:bars-chosen=1
 expect:line-chosen=1
 # The same chip again is "All" again.
-click:380,444
+click:532,395
 wait:500
 expect:line-chosen=0
 key:ctrl-m

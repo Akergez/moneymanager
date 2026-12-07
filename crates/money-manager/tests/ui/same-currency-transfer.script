@@ -5,42 +5,42 @@
 # amount field: it is typed once and both legs carry it. (With two fields the
 # save would refuse an empty second one and the dialog would stay open.)
 wait:2000
-click:620,253
+click:620,308
 wait:1500
 expect:stage=workspace
 # A second account, in the currency the first one already has.
-click:756,58
+click:842,32
 wait:700
-click:800,190
+click:960,180
 wait:900
 expect:dialog=open
-click:620,167
+click:620,318
 key:ctrl-a
 type:Wallet
-click:620,233
+click:620,390
 key:ctrl-a
 type:RUB
-click:725,399
+key:enter
 wait:900
 expect:dialog=closed
 expect:accounts=2
 expect:account=Wallet
 # "New transfer…", out of Wallet and into the account started with.
-click:756,58
-wait:700
-click:800,190
+click:620,400
+wait:200
+click:950,32
 wait:900
 expect:dialog=open
 type:250
 wait:300
-click:725,479
+key:enter
 wait:900
 expect:dialog=closed
 expect:balance=-250.00 ₽
 # The other side received the same amount.
-click:756,58
+click:842,32
 wait:700
-click:800,149
+click:960,140
 wait:700
 expect:account=Основной
 expect:balance=250.00 ₽

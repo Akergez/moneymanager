@@ -1,4 +1,4 @@
-use gpui_adaptive::{AppFrame, Command, Empty, Notice, Tone};
+use fiber::{AppFrame, Command, Empty, Notice, Tone};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, SharedString, Subscription, Window};
 
@@ -95,12 +95,10 @@ impl Shell {
             let source = crate::settings::new_source();
             // A ledger was set up here before. It always has its default
             // account, as the terminal version made sure of on every launch.
-            let opened = Book::open(&crate::paths::ledger_dir(), source).and_then(
-                |mut book| {
-                    book.ensure_default_account(&currency)?;
-                    Ok(book)
-                },
-            );
+            let opened = Book::open(&crate::paths::ledger_dir(), source).and_then(|mut book| {
+                book.ensure_default_account(&currency)?;
+                Ok(book)
+            });
             match opened {
                 Ok(book) => {
                     let book = cx.new(|_| book);
@@ -240,7 +238,7 @@ impl Shell {
 }
 
 impl Render for Shell {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let frame = AppFrame::new("Money Manager");
         match &self.stage {
             Stage::Starting => frame,
@@ -263,8 +261,21 @@ impl Render for Shell {
             ),
             Stage::Welcome(onboarding) => frame.child(onboarding.clone()),
             // The sections keep clear of the system's bars and the keyboard
-            // themselves.
-            Stage::Workspace(workspace) => frame.edge_to_edge(true).child(workspace.clone()),
+            // themselves. The window's header says what the page is and
+            // holds its commands, so that the page begins with its content.
+            Stage::Workspace(workspace) => {
+                let frame = frame.edge_to_edge(true);
+                match workspace.read(cx).header(window, cx) {
+                    Some(header) => frame
+                        .headline(header.title, header.subtitle)
+                        .bar(header.actions)
+                        .child(workspace.clone()),
+                    // A compact window or a page over a section keeps its
+                    // bar to itself; the window shows only its chrome, so
+                    // there is one header, not two.
+                    None => frame.child(workspace.clone()),
+                }
+            }
             Stage::Failed(error) => {
                 let root = crate::paths::ledger_dir();
                 // Storage an earlier Tresse wrote may be what fails; the

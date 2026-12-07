@@ -1,7 +1,7 @@
-use gpui_adaptive::prim::{column, row};
-use gpui_adaptive::{
-    ActiveScale as _, Banner, Command, Destination, Destinations, Env, Menu, Navigator, Page,
-    Screen, Segments,
+use fiber::prim::column;
+use fiber::{
+    ActiveScale as _, Banner, ButtonGroup, Command, Destination, Destinations, Env, Menu,
+    Navigator, Page, Screen, Tabs,
 };
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, SharedString, Window, div};
@@ -13,14 +13,24 @@ use crate::book::{Filter, Mode};
 use crate::shell::{
     CONTEXT, EditRecord, ExportCsv, GoBack, ImportCsv, NewRecord, NewTransfer, OpenBalance,
     OpenSettings, SelectNext, SelectPrevious, SetBalance, ShowCategories, ShowCharts, ShowTags,
-    ShowTransactions, SyncNow, ToggleMode,
+    ShowTransactions, SyncNow, ToggleMode, ToggleRail,
 };
 use crate::ui::Lucide;
+
+/// What the window's header says about the section that is up, and what it
+/// offers: the section's title with what it holds, and its commands as one
+/// group. Only a section's root page uses it; a page over the section draws
+/// its own bar, so there is never a second app bar with other commands.
+pub struct Header {
+    pub title: SharedString,
+    pub subtitle: SharedString,
+    pub actions: ButtonGroup,
+}
 
 impl Workspace {
     /// The account every section is about, and the way to another one: the
     /// page's switcher, in its bar.
-    fn account_menu(&self, cx: &mut Context<Self>) -> Menu {
+    fn account_menu(&self, cx: &gpui_kit::App) -> Menu {
         let book = self.book.read(cx);
         let label = match book.current_account() {
             Some(account) => {
@@ -101,12 +111,12 @@ impl Workspace {
     }
 
     /// Expenses or income: one switch for all three sections.
-    fn mode_switch(&self, cx: &mut Context<Self>) -> Segments {
+    fn mode_switch(&self, cx: &mut Context<Self>) -> Tabs {
         let workspace = cx.entity().downgrade();
         Mode::ALL
             .iter()
-            .fold(Segments::new("mode", self.mode.noun()), |segments, mode| {
-                segments.segment(mode.noun(), mode.title())
+            .fold(Tabs::new("mode", self.mode.noun()), |tabs, mode| {
+                tabs.tab(mode.noun(), mode.title())
             })
             .on_change(move |key, _, cx| {
                 if let Some(mode) = Mode::ALL
@@ -118,6 +128,82 @@ impl Workspace {
                         .ok();
                 }
             })
+    }
+
+    /// What the window's header shows for the place that is up: a section's
+    /// title, what it holds, and its commands strung together as one group.
+    ///
+    /// Only a section's root page on a window with room for a rail or a
+    /// sidebar uses it. A compact window has no room for a rich header over
+    /// its page, so the page draws its own bar (with its primary command);
+    /// and a page over a section (records, an account) owns its bar together
+    /// with its own commands. In both cases there is one app bar, not two.
+    pub fn header(&self, window: &gpui_kit::Window, cx: &gpui_kit::App) -> Option<Header> {
+        let env = Env::of(window, cx);
+        let Place::Section(section) = self.place(cx) else {
+            return None;
+        };
+        if env.is_touch() || env.is_compact() {
+            return None;
+        }
+        let busy = self.book.read(cx).is_busy();
+        let detail = match section {
+            Section::Transactions => self.transactions.read(cx).detail(cx),
+            Section::Categories => self.categories.read(cx).detail(cx),
+            Section::Charts => self.charts.read(cx).detail(cx),
+            Section::Tags => self.tags.read(cx).detail(cx),
+        };
+        // What the page offers besides its group: behind "More".
+        let more = Menu::new(Command::new("more", "More").icon(Lucide::Ellipsis))
+            .command(
+                Command::new("edit", "Open record")
+                    .icon(Lucide::Pencil)
+                    .disabled(!self.can_edit(cx))
+                    .action(EditRecord),
+            )
+            .command(
+                Command::new("import-csv", "Import CSV…")
+                    .disabled(busy)
+                    .action(ImportCsv),
+            )
+            .command(
+                Command::new("export-csv", "Export CSV…")
+                    .disabled(busy)
+                    .action(ExportCsv),
+            )
+            .separator();
+        let account = {
+            // The leading half of the split is the account's balance; with
+            // every account on screen there is no one balance to open, so it
+            // is disabled while the caret still opens the list.
+            let disabled = self.book.read(cx).current_account().is_none();
+            self.account_menu(cx).button_action(OpenBalance, disabled)
+        };
+        let actions = ButtonGroup::new("header-actions")
+            // What the page is about, and the accounts it can switch to.
+            .split(account)
+            .command(
+                Command::new("new-transfer", "New transfer")
+                    .icon(Lucide::ArrowLeftRight)
+                    .action(NewTransfer),
+            )
+            .icon(
+                Command::new("sync", "Sync")
+                    .icon(Lucide::RefreshCw)
+                    .disabled(busy)
+                    .action(SyncNow),
+            )
+            .icon(
+                Command::new("settings", "Settings")
+                    .icon(Lucide::Settings)
+                    .action(OpenSettings),
+            )
+            .menu(more);
+        Some(Header {
+            title: section.title().into(),
+            subtitle: detail.into(),
+            actions,
+        })
     }
 
     fn new_label(&self, cx: &gpui_kit::App) -> String {
@@ -307,7 +393,7 @@ impl Workspace {
                 }
             });
             if let Err(error) = done {
-                gpui_adaptive::Notice::error(error).push(window, cx);
+                fiber::Notice::error(error).push(window, cx);
             }
         });
         let (handle, target) = (self.book.clone(), item.clone());
@@ -375,13 +461,9 @@ impl Workspace {
                 true,
             ),
         };
-        let mode = row()
-            .flex_none()
-            .px(scale.space_m)
-            .pb(scale.space_s)
-            // On a finger the header above ends with its own room.
-            .when(!env.is_touch(), |mode| mode.pt(scale.space_s))
-            .child(self.mode_switch(cx));
+        // The tabs sit on the window's surface at the top of the page; the
+        // tab that is up continues into the content under it.
+        let mode = div().w_full().flex_none().child(self.mode_switch(cx));
         let content = column()
             .w_full()
             .when(!scrolls, |content| content.size_full())
@@ -389,6 +471,7 @@ impl Workspace {
             .child(
                 div()
                     .w_full()
+                    .pt(scale.space_s)
                     .when(!scrolls, |area| area.flex_1().min_h_0())
                     .child(view),
             );
@@ -396,6 +479,10 @@ impl Workspace {
         let page = Screen::new(section.name(), section.title())
             .subtitle(detail)
             .root(true)
+            // The window's rich header owns the title and commands where it is
+            // drawn; a compact window has no room for it, so the page draws
+            // its own bar, primary command included.
+            .header(env.is_compact())
             .switcher(self.account_menu(cx))
             .banner(syncing.then(|| {
                 Banner::new("syncing", "Syncing with the sync storage…").icon(Lucide::RefreshCw)
@@ -443,6 +530,16 @@ impl Render for Workspace {
                 },
             )
             .primary(self.new_command(cx))
+            .expanded(self.rail_expanded)
+            .nav_width(self.nav_width)
+            .on_resize({
+                let workspace = workspace.clone();
+                move |width, _, cx| {
+                    workspace
+                        .update(cx, |this, cx| this.set_nav_width(width, cx))
+                        .ok();
+                }
+            })
             .on_select(move |key, _, cx| {
                 if let Some(section) = Section::ALL.into_iter().find(|s| s.name() == key.as_ref()) {
                     workspace.update(cx, |this, cx| this.show(section, cx)).ok();
@@ -486,14 +583,10 @@ impl Render for Workspace {
             .on_action(
                 cx.listener(|this, _: &NewTransfer, window, cx| this.new_transfer(window, cx)),
             )
-            .on_action(
-                cx.listener(|this, _: &OpenBalance, _, cx| this.open_balance_of_current(cx)),
-            )
-            .on_action(
-                cx.listener(|this, _: &SetBalance, window, cx| {
-                    this.set_balance_of_current(window, cx)
-                }),
-            )
+            .on_action(cx.listener(|this, _: &OpenBalance, _, cx| this.open_balance_of_current(cx)))
+            .on_action(cx.listener(|this, _: &SetBalance, window, cx| {
+                this.set_balance_of_current(window, cx)
+            }))
             .on_action(cx.listener(|this, _: &SyncNow, window, cx| this.sync_now(window, cx)))
             .on_action(
                 cx.listener(|this, _: &ImportCsv, window, cx| this.csv_file(false, window, cx)),
@@ -501,6 +594,7 @@ impl Render for Workspace {
             .on_action(
                 cx.listener(|this, _: &ExportCsv, window, cx| this.csv_file(true, window, cx)),
             )
+            .on_action(cx.listener(|this, _: &ToggleRail, _, cx| this.toggle_rail(cx)))
             .on_action(
                 cx.listener(|this, _: &OpenSettings, window, cx| this.open_settings(window, cx)),
             )

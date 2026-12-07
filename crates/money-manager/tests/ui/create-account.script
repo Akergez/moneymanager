@@ -5,27 +5,27 @@
 # and currency are the account's own, changed like any other's, and they
 # survive reopening.
 wait:2000
-click:620,253
+click:620,308
 wait:1200
 expect:stage=workspace
 expect:accounts=1
-click:756,58
+click:842,32
 wait:500
-click:800,122
+click:960,98
 wait:500
 expect:account=Основной
-click:756,58
+click:842,32
 wait:500
-click:800,221
+click:960,224
 wait:800
 expect:dialog=open
-click:620,167
+click:620,318
 key:ctrl-a
 type:Cash
-click:620,233
+click:620,390
 key:ctrl-a
 type:EUR
-click:725,399
+key:enter
 wait:800
 expect:dialog=closed
 expect:accounts=1

@@ -22,9 +22,9 @@ mod data;
 
 use std::rc::Rc;
 
-use gpui_adaptive::chart::{BarChart, LineChart, PieChart};
-use gpui_adaptive::prim::{Scrolls as _, Surface, column, row, surface};
-use gpui_adaptive::{
+use fiber::chart::{BarChart, LineChart, PieChart};
+use fiber::prim::{Scrolls as _, Surface, column, row, surface};
+use fiber::{
     ActiveColors as _, ActiveScale as _, Chips, Command, Env, Segments, Text, TileSize, Toggle,
 };
 use gpui_kit::prelude::*;
@@ -355,7 +355,12 @@ impl ChartsView {
         let view = cx.entity().downgrade();
         let keys: Vec<(SharedString, Vec<u8>)> = shares
             .iter()
-            .map(|share| (hex_encode(&share.category_id).into(), share.category_id.clone()))
+            .map(|share| {
+                (
+                    hex_encode(&share.category_id).into(),
+                    share.category_id.clone(),
+                )
+            })
             .collect();
         shares
             .iter()
@@ -426,7 +431,11 @@ impl ChartsView {
             )
             // A fixed lane, so the arrows stay where they are from one month
             // to the next and can be pressed again without looking.
-            .child(div().w(rems(10.)).child(Text::body(self.month.title()).strong().center()))
+            .child(
+                div()
+                    .w(rems(10.))
+                    .child(Text::body(self.month.title()).strong().center()),
+            )
             .child(
                 Command::new("next-month", "Next month")
                     .icon(Lucide::ChevronRight)
@@ -462,14 +471,9 @@ impl ChartsView {
                             .child(Text::body(share.name.clone()).truncate().grow())
                             .child(Text::body(format_amount_short(share.amount)).strong())
                             // A fixed lane, so the amounts before it line up.
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .w(rems(4.))
-                                    .flex()
-                                    .justify_end()
-                                    .child(Text::small(format!("{:.1}%", share.share * 100.0)).muted()),
-                            ),
+                            .child(div().flex_none().w(rems(4.)).flex().justify_end().child(
+                                Text::small(format!("{:.1}%", share.share * 100.0)).muted(),
+                            )),
                     )
                     // Against the largest share, so the first bar is full
                     // and the rest are read against it.
@@ -504,18 +508,21 @@ impl ChartsView {
         // Beside the card's title the group hugs its two segments: a full
         // width would leave the title none (a touch Segments fills by
         // default, for a switch that spans its page).
-        let scope = Segments::new("pie-scope", if self.all_time { "all-time" } else { "month" })
-            .fill(false)
-            .segment("month", "Month")
-            .segment("all-time", "All time")
-            .on_change(move |key, _, cx| {
-                let all_time = key.as_ref() == "all-time";
-                view.update(cx, |this, cx| {
-                    this.all_time = all_time;
-                    cx.notify();
-                })
-                .ok();
-            });
+        let scope = Segments::new(
+            "pie-scope",
+            if self.all_time { "all-time" } else { "month" },
+        )
+        .fill(false)
+        .segment("month", "Month")
+        .segment("all-time", "All time")
+        .on_change(move |key, _, cx| {
+            let all_time = key.as_ref() == "all-time";
+            view.update(cx, |this, cx| {
+                this.all_time = all_time;
+                cx.notify();
+            })
+            .ok();
+        });
 
         let body = if shares.is_empty() {
             chart_empty("Nothing recorded in this period")
@@ -552,11 +559,15 @@ impl ChartsView {
                         .child(Text::small(currency.clone()).muted()),
                 );
             let largest = shares.first().map_or(0.0, |share| share.amount);
-            let list = column().flex_1().min_w_0().gap(cx.scale().space_m).children(
-                shares
-                    .iter()
-                    .map(|share| self.render_share(share, largest, cx)),
-            );
+            let list = column()
+                .flex_1()
+                .min_w_0()
+                .gap(cx.scale().space_m)
+                .children(
+                    shares
+                        .iter()
+                        .map(|share| self.render_share(share, largest, cx)),
+                );
             if compact {
                 column()
                     .gap(cx.scale().space_l)
@@ -585,7 +596,9 @@ impl ChartsView {
                     Toggle::new("include-transfers", "Include transfers", !hide_transfers)
                         .immediate(true)
                         .on_change(|included, _, cx| {
-                            Settings::update(cx, |settings| settings.set_hides_transfers(!included));
+                            Settings::update(cx, |settings| {
+                                settings.set_hides_transfers(!included)
+                            });
                         }),
                 )
                 .into_any_element(),
@@ -697,7 +710,12 @@ impl ChartsView {
 }
 
 /// A chart with its title: one card on the page.
-fn chart_card(title: &'static str, trailing: Option<AnyElement>, body: AnyElement, cx: &App) -> AnyElement {
+fn chart_card(
+    title: &'static str,
+    trailing: Option<AnyElement>,
+    body: AnyElement,
+    cx: &App,
+) -> AnyElement {
     let scale = cx.scale();
     surface(Surface::Card, cx)
         .min_w_0()

@@ -1359,10 +1359,17 @@ mod tests {
         let date = NaiveDate::from_ymd_opt(2026, 9, 12).unwrap();
         let food = Category::create(&mut store, "Food").unwrap();
         let salary = TopUpCategory::create(&mut store, "Salary").unwrap();
-        let spent = Expense::create(&mut store, &food.id, 30.0, None, date, &DEFAULT_ACCOUNT_ID)
-            .unwrap();
-        let earned = TopUp::create(&mut store, &salary.id, 10.0, None, date, &DEFAULT_ACCOUNT_ID)
-            .unwrap();
+        let spent =
+            Expense::create(&mut store, &food.id, 30.0, None, date, &DEFAULT_ACCOUNT_ID).unwrap();
+        let earned = TopUp::create(
+            &mut store,
+            &salary.id,
+            10.0,
+            None,
+            date,
+            &DEFAULT_ACCOUNT_ID,
+        )
+        .unwrap();
         let moved = Transfer::create(
             &mut store,
             &DEFAULT_ACCOUNT_ID,
@@ -1381,7 +1388,7 @@ mod tests {
                 &TopUp::read_all(s).unwrap(),
                 &Transfer::read_all(s).unwrap(),
             )[&DEFAULT_ACCOUNT_ID.to_vec()]
-            .balance
+                .balance
         };
         let opening = |s: &Store| {
             Account::read_all(s)

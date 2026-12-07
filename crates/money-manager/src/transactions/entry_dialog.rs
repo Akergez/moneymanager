@@ -21,11 +21,12 @@
 //! A transfer leg is not a record of its own. It can be looked at and its
 //! transfer deleted, both legs at once; there is nothing of it to edit here.
 
-use gpui_adaptive::prim::{column, key_pressable, row, testable};
-use gpui_adaptive::{
+use fiber::prim::{column, key_pressable, row, testable};
+use fiber::{
     ActiveColors as _, ActiveScale as _, Chips, Choice, ChoiceEvent, ChoiceOption, ChoiceState,
-    Command, Confirm, DateField, DateFieldEvent, DateFieldState, Env, FieldEvent, Fields, Form, Icon,
-    Labelled, Note, Notice, Purpose, Segments, Text, TextField, TextFieldState, TileSize, Tone,
+    Command, Confirm, DateField, DateFieldEvent, DateFieldState, Env, FieldEvent, Fields, Form,
+    Icon, Labelled, Note, Notice, Purpose, Segments, Text, TextField, TextFieldState, TileSize,
+    Tone,
 };
 use gpui_kit::prelude::*;
 use gpui_kit::{
@@ -559,7 +560,9 @@ impl Render for EntryForm {
             );
         // With one account on screen the record is on it: nothing to choose.
         let fields = match &self.account {
-            Some(account) => fields.child(Choice::new(account).label("Account").id("entry-account")),
+            Some(account) => {
+                fields.child(Choice::new(account).label("Account").id("entry-account"))
+            }
             None => fields,
         };
         fields
@@ -683,10 +686,7 @@ fn open_transfer_leg(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let currency = book
-        .read(cx)
-        .account_currency(&leg.account_id)
-        .to_string();
+    let currency = book.read(cx).account_currency(&leg.account_id).to_string();
     let delete = {
         let (book, leg) = (book.clone(), leg.clone());
         Command::new("delete-transfer", "Delete transfer…")

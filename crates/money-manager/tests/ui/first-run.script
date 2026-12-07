@@ -8,7 +8,7 @@ wait:2000
 expect:stage=welcome
 expect:onboarding=server
 shot:first-run
-click:620,253
+click:620,308
 wait:1200
 expect:stage=workspace
 expect:accounts=1

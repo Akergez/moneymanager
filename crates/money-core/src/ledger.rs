@@ -568,12 +568,7 @@ mod tests {
         let transfers = [transfer(&a1, &a2, 100.0, 9235.0)];
         let ledger = ledger_for(&accounts[0], &accounts, &[], &[], &transfers);
 
-        let parts = breakdown(
-            &accounts[0],
-            &ledger.expenses,
-            &ledger.top_ups,
-            &transfers,
-        );
+        let parts = breakdown(&accounts[0], &ledger.expenses, &ledger.top_ups, &transfers);
         assert_eq!(parts.expenses.count, 0);
         assert_eq!(parts.transfers_out.count, 1);
         assert_eq!(parts.balance(), -100.0);

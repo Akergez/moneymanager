@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{Text, column, row};
-use gpui_adaptive::{
+use fiber::prim::{Text, column, row};
+use fiber::{
     ActiveScale as _, Busy, Command, Fields, Note, Screen, Segments, Stack, TextField, Tone,
 };
 use gpui_kit::prelude::*;

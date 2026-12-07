@@ -1,9 +1,9 @@
 //! The category form: a name, a colour and an icon. A tag is made and
 //! changed in the same form, since it is drawn the same way.
 
-use gpui_adaptive::color_field::{parse_hex, to_hex};
-use gpui_adaptive::prim::{key_pressable, row, testable};
-use gpui_adaptive::{
+use fiber::color_field::{parse_hex, to_hex};
+use fiber::prim::{key_pressable, row, testable};
+use fiber::{
     ActiveColors as _, ActiveScale as _, ColorField, ColorFieldEvent, ColorFieldState, Command,
     FieldEvent, Fields, Form, Icon, Labelled, Note, Purpose, TextField, TextFieldState, TileSize,
     Tone,

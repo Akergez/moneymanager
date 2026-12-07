@@ -31,7 +31,7 @@ mod tests {
         }
         cx.update(|cx| {
             gpui_kit::init(cx);
-            gpui_adaptive::init(gpui_adaptive::InputMode::Pointer, cx);
+            fiber::init(fiber::InputMode::Pointer, cx);
             crate::settings::Settings::install(cx);
             crate::sync_server::SyncConnect::install(cx);
         });

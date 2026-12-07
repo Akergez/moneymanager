@@ -12,19 +12,19 @@
 //! the configured origin. Under them, the Tresse storage on this device can be
 //! rebuilt from the ledger, which also turns sync off.
 
-use gpui_adaptive::prim::row;
-use gpui_adaptive::{
+use fiber::prim::row;
+use fiber::{
     ActiveScale as _, Busy, Command, Confirm, Fields, Form, Note, Notice, Purpose, Segments,
     Setting, Swatches, Text, TextField, TextFieldState, Tone,
 };
 use gpui_adaptive_colors::Color;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, AppContext, ClipboardItem, Context, Entity, SharedString, Window, rems};
+use gpui_kit::{App, AppContext, ClipboardItem, Context, Entity, SharedString, Window};
 use money_core::remote::RemoteConfig;
 
-use crate::appearance::{self, ColorChoice, SEEDS, ThemeChoice};
 #[cfg(not(target_os = "android"))]
 use crate::appearance::InterfaceSize;
+use crate::appearance::{self, ColorChoice, SEEDS, ThemeChoice};
 use crate::book::Book;
 use crate::categories::View;
 use crate::onboarding::{RemoteFields, Tab, describe_remote};
@@ -309,7 +309,7 @@ impl SettingsForm {
                 }
             });
         let fields = Fields::new()
-            .child(Text::title("Appearance"))
+            .child(Text::section("Appearance"))
             .child(
                 Setting::new("Theme")
                     .detail("System follows the desktop as it changes")
@@ -354,7 +354,7 @@ impl SettingsForm {
                     Settings::update(cx, |settings| settings.set_entry_date(day.stored()));
                 }
             });
-        Fields::new().child(Text::title("Records")).child(
+        Fields::new().child(Text::section("Records")).child(
             Setting::new("Date on a new record")
                 .detail("On an expense or an income: the last record's day, or today")
                 .control(days),
@@ -510,7 +510,7 @@ impl SettingsForm {
             Tab::Custom => self.render_custom_tab(cx),
         };
         Fields::new()
-            .child(Text::title("Sync"))
+            .child(Text::section("Sync"))
             .child(self.render_status(cx))
             .child(tabs)
             .child(body)
@@ -528,7 +528,7 @@ impl SettingsForm {
             this.ask_to_rebuild(window, cx)
         });
         Some(
-            Fields::new().child(Text::title("Storage")).child(
+            Fields::new().child(Text::section("Storage")).child(
                 Setting::new("Rebuild Tresse storage")
                     .detail(
                         "Writes the ledger into fresh storage, for data an earlier version left. \
@@ -548,7 +548,7 @@ impl Render for SettingsForm {
             self.remote.fill(&remote, window, cx);
         }
         let space = cx.scale().space_xl;
-        gpui_adaptive::prim::column()
+        fiber::prim::column()
             .gap(space)
             .child(self.render_appearance(cx))
             .child(self.render_records(cx))
@@ -594,6 +594,5 @@ pub fn open(book: Option<Entity<Book>>, window: &mut Window, cx: &mut App) {
         .commit("Save", move |_, cx| {
             saving.update(cx, |form, cx| form.submit(cx))
         })
-        .width(rems(44.))
         .open(window, cx);
 }

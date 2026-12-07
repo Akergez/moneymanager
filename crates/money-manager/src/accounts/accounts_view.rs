@@ -1,8 +1,8 @@
 //! All accounts, including hidden ones, with synced visibility and startup choice.
 //! The book owns mutations; this view observes it and remains usable after sync.
 
-use gpui_adaptive::prim::row;
-use gpui_adaptive::{ActiveScale as _, Collection, Command, Fields, Form, ListRow, Note, Notice};
+use fiber::prim::row;
+use fiber::{ActiveScale as _, Collection, Command, Fields, Form, ListRow, Note, Notice};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AppContext, Context, Entity, SharedString, Subscription, Window};
 use money_core::format::format_money;
@@ -61,15 +61,18 @@ impl Render for AccountsView {
                     Notice::error(error).push(window, cx);
                 }
             });
-            ListRow::new(SharedString::from(format!("account-{hex}")), account.name.clone())
-                .subtitle(format_money(balance, &account.currency))
-                .muted(hidden)
-                .body(
-                    row()
-                        .gap(gap)
-                        .child(visibility.as_button().dense())
-                        .child(make_main.as_button().dense()),
-                )
+            ListRow::new(
+                SharedString::from(format!("account-{hex}")),
+                account.name.clone(),
+            )
+            .subtitle(format_money(balance, &account.currency))
+            .muted(hidden)
+            .body(
+                row()
+                    .gap(gap)
+                    .child(visibility.as_button().dense())
+                    .child(make_main.as_button().dense()),
+            )
         });
         Fields::new()
             .child(Note::new(
