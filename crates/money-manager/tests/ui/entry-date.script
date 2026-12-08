@@ -10,10 +10,10 @@ expect:latest-date=2026-10-04
 key:ctrl-,
 wait:900
 expect:dialog=open
-scroll:620,400,-2000
+scroll:620,400,-350
 wait:900
 # "Today", beside "Last record's day" in Records.
-click:760,148
+click:760,557
 wait:500
 key:escape
 wait:700

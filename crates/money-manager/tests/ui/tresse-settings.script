@@ -22,14 +22,14 @@ expect:dialog=closed
 expect:remote=yes
 key:ctrl-,
 wait:700
-scroll:620,400,-2000
+scroll:620,400,-500
 wait:900
 shot:tresse-settings-saved
-click:760,202
+click:760,543
 wait:600
 scroll:620,400,-2000
 wait:900
-click:382,510
+click:382,502
 wait:300
 click:885,716
 wait:700
