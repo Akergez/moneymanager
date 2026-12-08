@@ -19,7 +19,7 @@ wait:800
 expect:screen=categories
 shot:category-icons
 # "Food & dining", the second of the six.
-click:580,220
+click:580,200
 wait:800
 expect:page=records
 expect:page-records=16
